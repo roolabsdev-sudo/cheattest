@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.example.cheattest.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["VelocityMixin", "NetworkMixin", "NoSlowMixin", "MinecraftClientAccessor"],
+  "injectors": { "defaultRequire": 1 }
+}

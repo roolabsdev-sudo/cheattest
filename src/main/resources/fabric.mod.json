@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "cheattest",
+  "version": "1.0.0",
+  "name": "AntiCheat Tester",
+  "description": "Client-side test tool for checking your own server's anticheat. Right Shift opens the GUI.",
+  "environment": "client",
+  "entrypoints": { "client": ["com.example.cheattest.CheatTestMod"] },
+  "mixins": ["cheattest.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
