@@ -448,20 +448,20 @@ public class ModuleManager {
         reg(new Module("FastBreak", "World", "Overrides your block-break-speed attributes (names may need adjusting per version).") {
             double savedSpeed, savedEff;
             @Override public void onEnable(MinecraftClient mc) {
-                var speed = mc.player.getAttributeInstance(EntityAttributes.PLAYER_BLOCK_BREAK_SPEED);
-                var eff = mc.player.getAttributeInstance(EntityAttributes.PLAYER_MINING_EFFICIENCY);
+                var speed = mc.player.getAttributeInstance(EntityAttributes.BLOCK_BREAK_SPEED);
+                var eff = mc.player.getAttributeInstance(EntityAttributes.MINING_EFFICIENCY);
                 if (speed != null) savedSpeed = speed.getBaseValue();
                 if (eff != null) savedEff = eff.getBaseValue();
             }
             @Override public void onTick(MinecraftClient mc) {
-                var speed = mc.player.getAttributeInstance(EntityAttributes.PLAYER_BLOCK_BREAK_SPEED);
-                var eff = mc.player.getAttributeInstance(EntityAttributes.PLAYER_MINING_EFFICIENCY);
+                var speed = mc.player.getAttributeInstance(EntityAttributes.BLOCK_BREAK_SPEED);
+                var eff = mc.player.getAttributeInstance(EntityAttributes.MINING_EFFICIENCY);
                 if (speed != null) speed.setBaseValue(value);
                 if (eff != null) eff.setBaseValue(value);
             }
             @Override public void onDisable(MinecraftClient mc) {
-                var speed = mc.player.getAttributeInstance(EntityAttributes.PLAYER_BLOCK_BREAK_SPEED);
-                var eff = mc.player.getAttributeInstance(EntityAttributes.PLAYER_MINING_EFFICIENCY);
+                var speed = mc.player.getAttributeInstance(EntityAttributes.BLOCK_BREAK_SPEED);
+                var eff = mc.player.getAttributeInstance(EntityAttributes.MINING_EFFICIENCY);
                 if (speed != null) speed.setBaseValue(savedSpeed);
                 if (eff != null) eff.setBaseValue(savedEff);
             }
@@ -616,20 +616,20 @@ public class ModuleManager {
         reg(new Module("Reach", "Combat", "Overrides your interaction-range attributes (names may need adjusting per version).") {
             double savedE, savedB;
             @Override public void onEnable(MinecraftClient mc) {
-                var e = mc.player.getAttributeInstance(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE);
-                var b = mc.player.getAttributeInstance(EntityAttributes.PLAYER_BLOCK_INTERACTION_RANGE);
+                var e = mc.player.getAttributeInstance(EntityAttributes.ENTITY_INTERACTION_RANGE);
+                var b = mc.player.getAttributeInstance(EntityAttributes.BLOCK_INTERACTION_RANGE);
                 if (e != null) savedE = e.getBaseValue();
                 if (b != null) savedB = b.getBaseValue();
             }
             @Override public void onTick(MinecraftClient mc) {
-                var e = mc.player.getAttributeInstance(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE);
-                var b = mc.player.getAttributeInstance(EntityAttributes.PLAYER_BLOCK_INTERACTION_RANGE);
+                var e = mc.player.getAttributeInstance(EntityAttributes.ENTITY_INTERACTION_RANGE);
+                var b = mc.player.getAttributeInstance(EntityAttributes.BLOCK_INTERACTION_RANGE);
                 if (e != null) e.setBaseValue(value);
                 if (b != null) b.setBaseValue(value);
             }
             @Override public void onDisable(MinecraftClient mc) {
-                var e = mc.player.getAttributeInstance(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE);
-                var b = mc.player.getAttributeInstance(EntityAttributes.PLAYER_BLOCK_INTERACTION_RANGE);
+                var e = mc.player.getAttributeInstance(EntityAttributes.ENTITY_INTERACTION_RANGE);
+                var b = mc.player.getAttributeInstance(EntityAttributes.BLOCK_INTERACTION_RANGE);
                 if (e != null) e.setBaseValue(savedE);
                 if (b != null) b.setBaseValue(savedB);
             }
