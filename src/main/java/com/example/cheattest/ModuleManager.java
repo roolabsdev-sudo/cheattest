@@ -23,24 +23,13 @@ import net.minecraft.world.GameMode;
 import com.mojang.authlib.GameProfile;
 import com.example.cheattest.mixin.MinecraftClientAccessor;
 import java.util.*;
-import net.minecraft.client.network.PlayerInputs;
 import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.attribute.EntityAttributeInstance;
-import net.minecraft.item.ArmorItem;
 import net.minecraft.item.FishingRodItem;
 import net.minecraft.item.Items;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemUsage;
-import net.minecraft.item.PotionContentsComponent;
+import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.item.AxeItem;
-import net.minecraft.item.HoeItem;
-import net.minecraft.item.PickaxeItem;
-import net.minecraft.item.ShovelItem;
-import net.minecraft.item.BoneMealItem;
-import net.minecraft.item.ShearsItem;
 import net.minecraft.block.CropBlock;
-import net.minecraft.block.SaplingBlock;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.Fertilizable;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.screen.ScreenHandler;
@@ -48,9 +37,7 @@ import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 import net.minecraft.entity.projectile.FishingBobberEntity;
-import net.minecraft.client.option.SimpleOption;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.hunger.HungerManager;
+import net.minecraft.entity.player.HungerManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -393,8 +380,8 @@ public class ModuleManager {
         reg(new Module("NoWeather", "Visual", "Forces clear weather client-side.") {
             @Override public void onTick(MinecraftClient mc) {
                 if (mc.world != null) {
-                    mc.world.getLevelProperties().setRaining(false);
-                    mc.world.getLevelProperties().setThundering(false);
+                    mc.world.setRainGradient(0f);
+                    mc.world.setThunderGradient(0f);
                 }
             }
         });
@@ -461,20 +448,20 @@ public class ModuleManager {
         reg(new Module("FastBreak", "World", "Overrides your block-break-speed attributes (names may need adjusting per version).") {
             double savedSpeed, savedEff;
             @Override public void onEnable(MinecraftClient mc) {
-                var speed = mc.player.getAttributeInstance(EntityAttributes.PLAYER_BLOCK_BREAK_SPEED);
-                var eff = mc.player.getAttributeInstance(EntityAttributes.PLAYER_MINING_EFFICIENCY);
+                var speed = mc.player.getAttributeInstance(EntityAttributes.BLOCK_BREAK_SPEED);
+                var eff = mc.player.getAttributeInstance(EntityAttributes.MINING_EFFICIENCY);
                 if (speed != null) savedSpeed = speed.getBaseValue();
                 if (eff != null) savedEff = eff.getBaseValue();
             }
             @Override public void onTick(MinecraftClient mc) {
-                var speed = mc.player.getAttributeInstance(EntityAttributes.PLAYER_BLOCK_BREAK_SPEED);
-                var eff = mc.player.getAttributeInstance(EntityAttributes.PLAYER_MINING_EFFICIENCY);
+                var speed = mc.player.getAttributeInstance(EntityAttributes.BLOCK_BREAK_SPEED);
+                var eff = mc.player.getAttributeInstance(EntityAttributes.MINING_EFFICIENCY);
                 if (speed != null) speed.setBaseValue(value);
                 if (eff != null) eff.setBaseValue(value);
             }
             @Override public void onDisable(MinecraftClient mc) {
-                var speed = mc.player.getAttributeInstance(EntityAttributes.PLAYER_BLOCK_BREAK_SPEED);
-                var eff = mc.player.getAttributeInstance(EntityAttributes.PLAYER_MINING_EFFICIENCY);
+                var speed = mc.player.getAttributeInstance(EntityAttributes.BLOCK_BREAK_SPEED);
+                var eff = mc.player.getAttributeInstance(EntityAttributes.MINING_EFFICIENCY);
                 if (speed != null) speed.setBaseValue(savedSpeed);
                 if (eff != null) eff.setBaseValue(savedEff);
             }
@@ -535,7 +522,10 @@ public class ModuleManager {
             @Override public void onTick(MinecraftClient mc) {
                 ClientPlayerEntity p = mc.player;
                 if (p.getHealth() > 0 && p.getHealth() < 6f) {
-                    mc.execute(() -> mc.world.disconnect(net.minecraft.network.DisconnectionInfo.RECONNECT_DELAYED));
+                    mc.execute(() -> {
+                        if (mc.getNetworkHandler() != null)
+                            mc.getNetworkHandler().getConnection().disconnect(Text.literal("[AC Tester] AutoLog: health below 6"));
+                    });
                 }
             }
         });
@@ -574,7 +564,7 @@ public class ModuleManager {
         reg(new Module("BoatFly", "Movement", "Flight while riding a boat (Space/Shift for up/down).") {
             @Override public void onTick(MinecraftClient mc) {
                 ClientPlayerEntity p = mc.player;
-                if (!(p.getVehicle() instanceof net.minecraft.entity.vehicle.BoatEntity boat)) return;
+                if (!(p.getVehicle() instanceof net.minecraft.entity.vehicle.AbstractBoatEntity boat)) return;
                 Vec3d d = inputDir(p).multiply(value);
                 double vy = mc.options.jumpKey.isPressed() ? value : mc.options.sneakKey.isPressed() ? -value : 0;
                 boat.setVelocity(d.x, vy, d.z);
@@ -626,20 +616,20 @@ public class ModuleManager {
         reg(new Module("Reach", "Combat", "Overrides your interaction-range attributes (names may need adjusting per version).") {
             double savedE, savedB;
             @Override public void onEnable(MinecraftClient mc) {
-                var e = mc.player.getAttributeInstance(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE);
-                var b = mc.player.getAttributeInstance(EntityAttributes.PLAYER_BLOCK_INTERACTION_RANGE);
+                var e = mc.player.getAttributeInstance(EntityAttributes.ENTITY_INTERACTION_RANGE);
+                var b = mc.player.getAttributeInstance(EntityAttributes.BLOCK_INTERACTION_RANGE);
                 if (e != null) savedE = e.getBaseValue();
                 if (b != null) savedB = b.getBaseValue();
             }
             @Override public void onTick(MinecraftClient mc) {
-                var e = mc.player.getAttributeInstance(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE);
-                var b = mc.player.getAttributeInstance(EntityAttributes.PLAYER_BLOCK_INTERACTION_RANGE);
+                var e = mc.player.getAttributeInstance(EntityAttributes.ENTITY_INTERACTION_RANGE);
+                var b = mc.player.getAttributeInstance(EntityAttributes.BLOCK_INTERACTION_RANGE);
                 if (e != null) e.setBaseValue(value);
                 if (b != null) b.setBaseValue(value);
             }
             @Override public void onDisable(MinecraftClient mc) {
-                var e = mc.player.getAttributeInstance(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE);
-                var b = mc.player.getAttributeInstance(EntityAttributes.PLAYER_BLOCK_INTERACTION_RANGE);
+                var e = mc.player.getAttributeInstance(EntityAttributes.ENTITY_INTERACTION_RANGE);
+                var b = mc.player.getAttributeInstance(EntityAttributes.BLOCK_INTERACTION_RANGE);
                 if (e != null) e.setBaseValue(savedE);
                 if (b != null) b.setBaseValue(savedB);
             }
@@ -684,7 +674,8 @@ public class ModuleManager {
                     if (!p.getEquippedStack(slots[s]).isEmpty()) continue;
                     for (int i = 0; i < p.getInventory().size(); i++) {
                         ItemStack st = p.getInventory().getStack(i);
-                        if (st.getItem() instanceof ArmorItem ai && ai.getSlotType() == slots[s]) {
+                        var eq = st.get(net.minecraft.component.DataComponentTypes.EQUIPPABLE);
+                        if (eq != null && eq.slot() == slots[s]) {
                             mc.interactionManager.clickSlot(p.playerScreenHandler.syncId,
                                     i < 9 ? i + 36 : i, armorIdx[s], SlotActionType.SWAP, p);
                             break;
@@ -706,7 +697,7 @@ public class ModuleManager {
                 if (!nearEnemy) return;
                 for (int i = 0; i < 9; i++) {
                     ItemStack st = p.getInventory().getStack(i);
-                    if (st.getItem() instanceof net.minecraft.item.SwordItem || st.getItem() instanceof AxeItem) {
+                    if (st.isIn(net.minecraft.registry.tag.ItemTags.SWORDS) || st.getItem() instanceof AxeItem) {
                         p.getInventory().selectedSlot = i;
                         return;
                     }
